@@ -1,0 +1,279 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Monster Workout</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+  /* Layout: coluna única pensada para celular; semana no topo, resumo da semana, treinos expansíveis */
+  :root{
+    --bg:#0a0812;
+    --card:rgba(30,22,52,0.55);
+    --card-open:rgba(36,26,62,0.72);
+    --border:rgba(140,110,220,0.18);
+    --border-strong:rgba(167,139,250,0.45);
+    --violet:#8b5cf6;
+    --violet-bright:#a78bfa;
+    --coral:#f97362;
+    --ink:#ece8f5;
+    --muted:#9a92b4;
+    --muted2:#726a8c;
+    --ok:#34d399;
+    --font-display:'Space Grotesk',system-ui,sans-serif;
+    --font-body:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:var(--font-body);font-size:15px;line-height:1.5;
+    -webkit-font-smoothing:antialiased;overflow-x:hidden;min-height:100%;
+  }
+  .glow{position:fixed;border-radius:50%;filter:blur(120px);z-index:0;pointer-events:none}
+  .glow.a{width:480px;height:480px;background:#6d28d9;top:-220px;left:-200px;opacity:.3}
+  .glow.b{width:400px;height:400px;background:#c2410c;bottom:-140px;right:-200px;opacity:.14}
+
+  .wrap{
+    position:relative;z-index:1;max-width:560px;margin:0 auto;
+    padding-left:max(16px, env(safe-area-inset-left, 0px));
+    padding-right:max(16px, env(safe-area-inset-right, 0px));
+    padding-block:32px 48px;
+    display:flex;flex-direction:column;gap:20px;
+  }
+
+  h1{font-family:var(--font-display);font-size:32px;line-height:1.1;font-weight:700;letter-spacing:-.5px;margin:0}
+  h1 .g{background:linear-gradient(100deg,var(--violet-bright),var(--coral));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+
+  /* Semanas */
+  .week-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .week-tabs button{
+    font:600 14px/1 var(--font-display);color:var(--muted);
+    background:var(--card);border:1px solid var(--border);border-radius:10px;
+    min-height:46px;cursor:pointer;transition:border-color .15s,color .15s,background .15s;
+  }
+  .week-tabs button[aria-pressed="true"]{
+    color:var(--ink);border-color:var(--violet-bright);
+    background:linear-gradient(135deg,rgba(139,92,246,.3),rgba(249,115,98,.14));
+  }
+  .week-tabs button:focus-visible,summary:focus-visible,.ex input:focus-visible+.box,.reset:focus-visible{outline:2px solid var(--violet-bright);outline-offset:2px}
+
+  .week-info{
+    display:grid;grid-template-columns:1fr 1fr;gap:1px;
+    background:var(--border);border:1px solid var(--border);border-radius:12px;overflow:hidden;
+  }
+  .wi{background:var(--bg);padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+  .wi span{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted2);font-weight:600}
+  .wi strong{font-family:var(--font-display);font-size:18px;font-variant-numeric:tabular-nums}
+  .wi em{font-style:normal;font-size:12px;color:var(--muted)}
+
+  .treinos{display:flex;flex-direction:column;gap:12px}
+
+  /* Card de treino */
+  details.treino{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+  details.treino[open]{background:var(--card-open);border-color:var(--border-strong)}
+  summary{list-style:none;cursor:pointer;padding:16px;display:flex;align-items:center;gap:12px;min-height:64px}
+  summary::-webkit-details-marker{display:none}
+  .letter{
+    width:40px;height:40px;flex:none;border-radius:10px;display:grid;place-items:center;
+    font:700 20px/1 var(--font-display);color:var(--ink);
+    background:linear-gradient(135deg,var(--violet),var(--coral));
+  }
+  .t-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+  .t-name{font-family:var(--font-display);font-size:18px;font-weight:700}
+  .t-count{color:var(--muted);font-size:13px}
+  .progress{
+    font:600 13px/1 var(--font-body);font-variant-numeric:tabular-nums;color:var(--muted);
+    padding:6px 10px;border:1px solid var(--border);border-radius:999px;white-space:nowrap;
+  }
+  .progress.done{color:var(--ok);border-color:rgba(52,211,153,.45)}
+  .chev{width:18px;height:18px;color:var(--muted);transition:transform .2s;flex:none}
+  details[open] .chev{transform:rotate(180deg)}
+
+  .ex-list{list-style:none;margin:0;padding:0 8px 8px;display:flex;flex-direction:column;gap:2px}
+  .ex + .ex{border-top:1px solid rgba(140,110,220,.1)}
+  .ex label{display:flex;align-items:flex-start;gap:12px;padding:14px 8px;border-radius:10px;cursor:pointer}
+  .ex label:active{background:rgba(139,92,246,.1)}
+  .ex input{position:absolute;opacity:0;width:1px;height:1px}
+  .box{
+    width:26px;height:26px;flex:none;margin-top:1px;border-radius:8px;border:2px solid var(--muted2);
+    display:grid;place-items:center;transition:all .15s;
+  }
+  .box svg{width:15px;height:15px;opacity:0;transform:scale(.6);transition:all .15s}
+  .ex input:checked+.box{background:var(--ok);border-color:var(--ok)}
+  .ex input:checked+.box svg{opacity:1;transform:scale(1)}
+  .ex-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+  .ex-name{font-weight:600;font-size:15px;transition:color .15s}
+  .ex input:checked ~ .ex-body .ex-name{color:var(--muted2);text-decoration:line-through}
+  .ex input:checked ~ .ex-body .ex-note,.ex input:checked ~ .sets{opacity:.45}
+  .ex-note{font-size:13px;color:var(--coral);line-height:1.4}
+  .sets{
+    flex:none;text-align:right;display:flex;flex-direction:column;gap:2px;
+    font-family:var(--font-display);font-weight:700;font-size:16px;font-variant-numeric:tabular-nums;
+    color:var(--violet-bright);white-space:nowrap;transition:opacity .15s;
+  }
+  .sets small{font-family:var(--font-body);font-weight:500;font-size:11px;color:var(--muted2);letter-spacing:.4px}
+
+  .foot{display:flex;justify-content:flex-end}
+  .reset{
+    font:500 13px/1 var(--font-body);color:var(--muted);background:none;
+    border:1px solid var(--border);border-radius:8px;padding:11px 14px;cursor:pointer;
+  }
+  .reset.armed{color:var(--coral);border-color:rgba(249,115,98,.5)}
+
+  @media (hover:hover){
+    .week-tabs button:hover{color:var(--ink);border-color:var(--border-strong)}
+    .ex label:hover{background:rgba(139,92,246,.07)}
+    .reset:hover{color:var(--coral);border-color:rgba(249,115,98,.45)}
+  }
+  @media (prefers-reduced-motion:reduce){ *{transition:none!important} }
+</style>
+
+<div class="glow a"></div><div class="glow b"></div>
+
+<main class="wrap">
+  <h1>Monster <span class="g">Workout</span></h1>
+
+  <div class="week-tabs" id="weekTabs" role="group" aria-label="Semana do ciclo"></div>
+  <div class="week-info" id="weekInfo"></div>
+
+  <section class="treinos" id="treinos"></section>
+
+  <div class="foot"><button class="reset" id="resetBtn" type="button">Desmarcar semana</button></div>
+</main>
+
+<script>
+/* ===== ORIENTAÇÕES POR SEMANA ===== */
+const SEMANAS = [
+  { series: 3, reps: "8–10",  obs: "repetições",          cadencia: "3020" },
+  { series: 3, reps: "8–10",  obs: "repetições",          cadencia: "3020" },
+  { series: 3, reps: "12–15", obs: "repetições máximas",  cadencia: "2020" },
+  { series: 4, reps: "4–7",   obs: "repetições máximas",  cadencia: "1010" }
+];
+
+/* ===== TREINOS =====
+   Sem "fixo": usa séries e reps da semana.
+   Com "fixo": mantém o mesmo esquema em todas as semanas. */
+const TREINOS = [
+  { id: "A", nome: "Push", exercicios: [
+    { id: "supino-reto",     nome: "Supino reto",                       nota: "Pico excêntrico de 2s em todas as reps (descida)" },
+    { id: "crucifixo-maq",   nome: "Crucifixo máquina",                 nota: "1 rest pause de 10s em todas as séries" },
+    { id: "supino-incl",     nome: "Supino inclinado com halteres",     fixo: { series: 4, reps: "12/10/8/6" } },
+    { id: "elev-lateral",    nome: "Elevação lateral",                  nota: "2 dropsets em todas as séries" },
+    { id: "desenv-neutra",   nome: "Desenvolvimento pegada neutra com halter", fixo: { series: 3, reps: "12/10/8" } },
+    { id: "triceps-combo",   nome: "Tríceps pulley + flexão fechada",   nota: "Combinado" },
+    { id: "canivete-a",      nome: "Abdominal canivete",                fixo: { series: 4, reps: "10–12" }, nota: "Cada lado" }
+  ]},
+  { id: "B", nome: "Legs", exercicios: [
+    { id: "agachamento",     nome: "Agachamento livre",                 fixo: { series: 4, reps: "12/10/8/6" } },
+    { id: "deadlift",        nome: "Deadlift",                          fixo: { series: 3, reps: "12/10/8" } },
+    { id: "afundo",          nome: "Afundo padrão (halteres)" },
+    { id: "extensora",       nome: "Cadeira extensora",                 nota: "1 dropset em todas as séries" },
+    { id: "mesa-flexora",    nome: "Mesa flexora",                      fixo: { series: 3, reps: "12/10/8" } },
+    { id: "cadeira-flexora", nome: "Cadeira flexora",                   nota: "Pico de contração de 2s em todas as reps" }
+  ]},
+  { id: "C", nome: "Pull", exercicios: [
+    { id: "barra-fixa",      nome: "Barra fixa",                        fixo: { series: 3, reps: "falha" }, nota: "Até a falha" },
+    { id: "puxada-sup",      nome: "Puxada alta supinada",              nota: "1 dropset em todas as séries" },
+    { id: "remada-pron",     nome: "Remada pronada máquina",            fixo: { series: 3, reps: "12/10/8" } },
+    { id: "remada-uni",      nome: "Remada unilateral",                 nota: "Pico concêntrico de 2s em todas as reps" },
+    { id: "cruci-inverso",   nome: "Crucifixo inverso" },
+    { id: "rosca-inclinado", nome: "Rosca bíceps no banco inclinado" },
+    { id: "rosca-martelo",   nome: "Rosca martelo com halter" },
+    { id: "canivete-c",      nome: "Abdominal canivete",                fixo: { series: 4, reps: "12–15" } }
+  ]}
+];
+
+/* ===== Estado (salvo neste navegador) ===== */
+const KEY = "monster-workout-v1";
+let state = { semana: 0, feitos: {}, abertos: [] };
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) state = Object.assign(state, s); } catch (e) {}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+const ck = (t, ex) => `s${state.semana}:${t}:${ex}`;
+
+const checkSvg = '<svg viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3.2 3L13 4.5" stroke="#0a0812" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const chevSvg = '<svg class="chev" viewBox="0 0 20 20" fill="none"><path d="M5 7.5l5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+function renderWeeks(){
+  const el = document.getElementById("weekTabs");
+  el.innerHTML = SEMANAS.map((_, i) =>
+    `<button type="button" id="wk${i}" aria-pressed="${i===state.semana}" data-w="${i}">Week ${i+1}</button>`).join("");
+  el.querySelectorAll("button").forEach(b => b.onclick = () => { state.semana = +b.dataset.w; save(); render(); });
+
+  const w = SEMANAS[state.semana];
+  document.getElementById("weekInfo").innerHTML =
+    `<div class="wi"><span>Padrão</span><strong>${w.series} × ${w.reps}</strong><em>${w.obs}</em></div>
+     <div class="wi"><span>Cadência</span><strong>${w.cadencia}</strong><em>em todas as séries</em></div>`;
+}
+
+function setsHtml(ex){
+  if (ex.fixo) {
+    const r = ex.fixo.reps;
+    const main = r.includes("/") ? r : `${ex.fixo.series} × ${r}`;
+    return `${main}<small>${r.includes("/") ? ex.fixo.series + " séries · fixo" : "fixo"}</small>`;
+  }
+  const w = SEMANAS[state.semana];
+  return `${w.series} × ${w.reps}<small>séries × reps</small>`;
+}
+
+function renderTreinos(){
+  const root = document.getElementById("treinos");
+  root.innerHTML = TREINOS.map(t => {
+    const total = t.exercicios.length;
+    const done = t.exercicios.filter(ex => state.feitos[ck(t.id, ex.id)]).length;
+    const items = t.exercicios.map(ex => {
+      const id = `cb-${t.id}-${ex.id}`;
+      return `<li class="ex"><label for="${id}">
+        <input type="checkbox" id="${id}" data-t="${t.id}" data-ex="${ex.id}" ${state.feitos[ck(t.id, ex.id)] ? "checked" : ""}>
+        <span class="box">${checkSvg}</span>
+        <span class="ex-body"><span class="ex-name">${ex.nome}</span>${ex.nota ? `<span class="ex-note">${ex.nota}</span>` : ""}</span>
+        <span class="sets">${setsHtml(ex)}</span>
+      </label></li>`;
+    }).join("");
+    return `<details class="treino" data-id="${t.id}" ${state.abertos.includes(t.id) ? "open" : ""}>
+      <summary>
+        <span class="letter">${t.id}</span>
+        <span class="t-info"><span class="t-name">Treino ${t.id} - ${t.nome}</span><span class="t-count">${total} exercícios</span></span>
+        <span class="progress ${done===total ? "done" : ""}">${done}/${total}</span>
+        ${chevSvg}
+      </summary>
+      <ul class="ex-list">${items}</ul>
+    </details>`;
+  }).join("");
+
+  root.querySelectorAll("details").forEach(d => d.addEventListener("toggle", () => {
+    const id = d.dataset.id;
+    state.abertos = state.abertos.filter(x => x !== id);
+    if (d.open) state.abertos.push(id);
+    save();
+  }));
+  root.querySelectorAll("input[type=checkbox]").forEach(cb => cb.onchange = () => {
+    const k = ck(cb.dataset.t, cb.dataset.ex);
+    if (cb.checked) state.feitos[k] = true; else delete state.feitos[k];
+    save();
+    const d = cb.closest("details");
+    const t = TREINOS.find(x => x.id === cb.dataset.t);
+    const done = t.exercicios.filter(ex => state.feitos[ck(t.id, ex.id)]).length;
+    const p = d.querySelector(".progress");
+    p.textContent = `${done}/${t.exercicios.length}`;
+    p.classList.toggle("done", done === t.exercicios.length);
+  });
+}
+
+function render(){ renderWeeks(); renderTreinos(); }
+
+let armed = false, armTimer;
+const resetBtn = document.getElementById("resetBtn");
+resetBtn.onclick = () => {
+  if (!armed) {
+    armed = true; resetBtn.textContent = `Toque de novo para limpar a Week ${state.semana + 1}`; resetBtn.classList.add("armed");
+    armTimer = setTimeout(disarm, 3000); return;
+  }
+  clearTimeout(armTimer);
+  Object.keys(state.feitos).forEach(k => { if (k.startsWith(`s${state.semana}:`)) delete state.feitos[k]; });
+  disarm(); save(); render();
+};
+function disarm(){ armed = false; resetBtn.textContent = "Desmarcar semana"; resetBtn.classList.remove("armed"); }
+
+render();
+</script>
+
+</body></html>
